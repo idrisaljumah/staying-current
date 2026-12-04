@@ -1,0 +1,16 @@
+# Keeps the free Supabase database awake: Supabase pauses free projects after about a week with no activity.
+# Runs every 3 days and reads one topic. The key below is the public read key already in index.html.
+name: Keep database awake
+on:
+  schedule:
+    - cron: '17 4 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one topic
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' 'https://odowsjiyhgfqrdxshgjv.supabase.co/rest/v1/docs?select=id&col=eq.topics&limit=1' -H 'apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kb3dzaml5aGdmcXJkeHNoZ2p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3Mjg0NzksImV4cCI6MjExMDMwNDQ3OX0.tXSigFqnOnunLrij5GNqb-3bnm8gyYxq4f1LB9Dq-lM' -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kb3dzaml5aGdmcXJkeHNoZ2p2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ3Mjg0NzksImV4cCI6MjExMDMwNDQ3OX0.tXSigFqnOnunLrij5GNqb-3bnm8gyYxq4f1LB9Dq-lM')
+          echo "Supabase answered $code"
+          test "$code" = 200
